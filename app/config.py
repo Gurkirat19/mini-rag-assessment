@@ -13,9 +13,9 @@ class Settings:
     qdrant_collection: str = "mini_rag"
     cohere_api_key: str = ""
     jina_api_key: str = ""
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
-    llm_model_gemini: str = "gemini-2.0-flash"
+    llm_model_gemini: str = "gemini-2.5-flash"
     llm_model_groq: str = "llama-3.3-70b-versatile"
     chunk_tokens: int = 1000
     chunk_overlap_ratio: float = 0.12
