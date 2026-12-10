@@ -8,9 +8,11 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
-      - key: QDRANT_URL
+      - key: PINECONE_API_KEY
         sync: false
-      - key: QDRANT_API_KEY
-        sync: false
+      - key: PINECONE_INDEX
+        value: mini-rag
+      - key: PINECONE_HOST
+        value: https://mini-rag-s9c0fp3.svc.aped-4627-b74a.pinecone.io
       - key: COHERE_API_KEY
         sync: false
