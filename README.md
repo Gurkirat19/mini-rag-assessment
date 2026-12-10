@@ -13,7 +13,7 @@ Browser (static HTML/JS, served by FastAPI)
    ▼
 FastAPI app (app/main.py)
    ├─ Chunking (app/chunking.py)  sentence-aware, 1000 tokens, 12% overlap, metadata
-   ├─ Embeddings ── Gemini text-embedding-004 (768-dim)   [dev fallback: hashed TF]
+   ├─ Embeddings ── Gemini gemini-embedding-001 (768-dim)   [dev fallback: hashed TF]
    ├─ Vector DB ─── Pinecone OR Qdrant Cloud (hosted)     [dev fallback: in-memory]
    ├─ Retriever ─── top-20 vector search → MMR (λ=0.7) diversification
    ├─ Reranker ──── Cohere rerank-v3.5 OR Jina reranker  [dev fallback: lexical]
@@ -28,7 +28,7 @@ FastAPI app (app/main.py)
   answers spanning boundaries aren't lost. Metadata per chunk: `doc_id`, `chunk_id`,
   `title`, `chunk_index`, char offsets, token count.
 - **Index config:** cosine similarity; dimension = embedding dimension (768 for
-  `text-embedding-004`). Pinecone: create index `mini-rag`, dimension 768, metric
+  `gemini-embedding-001`). Pinecone: create index `mini-rag`, dimension 768, metric
   cosine, then set `PINECONE_HOST`. Qdrant: collection `mini_rag` is auto-created
   (`size=768, distance=Cosine`). If you change embedding model/dimension, recreate
   the index/collection and re-ingest.
