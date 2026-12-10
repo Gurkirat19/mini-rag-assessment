@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini RAG — Predusk Assessment</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+textarea,input{width:100%;padding:.6rem;margin:.3rem 0 .8rem;box-sizing:border-box}
+button{padding:.6rem 1.2rem;cursor:pointer}
+.card{border:1px solid #ccc;border-radius:8px;padding:1rem;margin:1rem 0}
+.src{font-size:.9em;color:#444;border-top:1px solid #eee;padding:.4rem 0}
+.meta{font-size:.85em;color:#666} .warn{color:#b45309}
+</style></head><body>
+<h1>Mini RAG</h1>
+<p class="meta" id="status">Loading provider status…</p>
+
+<div class="card"><h2>1. Add a document</h2>
+<label>Title <input id="title" value="My Document"></label>
+<label>Upload .txt/.md <input type="file" id="file" accept=".txt,.md,text/plain"></label>
+<label>…or paste text <textarea id="text" rows="8" placeholder="Paste document text here"></textarea></label>
+<button id="ingest">Ingest</button> <span id="ingestOut" class="meta"></span></div>
+
+<div class="card"><h2>2. Ask a question</h2>
+<label>Question <input id="q" placeholder="What does the document say about…?"></label>
+<button id="ask">Ask</button>
+<div id="answer"></div><div id="sources"></div><p class="meta" id="meta"></p></div>
+
+<script>
+const $=id=>document.getElementById(id);
+fetch('/api/health').then(r=>r.json()).then(h=>{
+  $('status').innerHTML=`Vector: <b>${h.vector_backend}</b> · Embeddings: <b>${h.embedding_backend}</b> · LLM: <b>${h.llm_backend}</b> · Reranker: <b>${h.reranker_backend}</b>`+
+  (h.production_ready?'':' <span class="warn">— dev fallback active (set hosted-service keys server-side for production)</span>');
+});
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;$('title').value=f.name;f.text().then(t=>$('text').value=t);};
+$('ingest').onclick=async()=>{$('ingestOut').textContent='Ingesting…';
+  const r=await fetch('/api/ingest',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({title:$('title').value,text:$('text').value})});
+  const d=await r.json();$('ingestOut').textContent=r.ok?
+    `Ingested ${d.chunks} chunk(s), ~${d.tokens} tokens into ${d.backend} in ${d.ms} ms`:'Error: '+JSON.stringify(d);};
+$('ask').onclick=async()=>{$('answer').textContent='Thinking…';$('sources').innerHTML='';$('meta').textContent='';
+  const r=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({question:$('q').value})});
+  const d=await r.json();if(!r.ok){$('answer').textContent='Error: '+JSON.stringify(d);return;}
+  $('answer').innerHTML='<h3>Answer</h3><p></p>';$('answer p').textContent=d.answer;
+  $('sources').innerHTML=d.sources.length?'<h3>Sources</h3>'+d.sources.map(s=>
+    `<div class="src"><b>[${s.n}] ${s.title}</b> (chunk ${s.chunk_index}, score ${s.score})<br></div>`).join(''):'';
+  d.sources.forEach((s,i)=>{const el=document.createElement('span');el.textContent=s.snippet;
+    $('sources').children[i+1].appendChild(el);});
+  $('meta').textContent=`Total ${d.timing_ms.total_ms} ms · retrieve ${d.timing_ms.retrieve_ms??'-'} ms · rerank ${d.timing_ms.rerank_ms??'-'} ms · LLM ${d.timing_ms.llm_ms??'-'} ms · tokens in/out ~${d.tokens.input_est}/${d.tokens.output_est} · est. cost $${d.cost_usd_est}`;};
+</script></body></html>
